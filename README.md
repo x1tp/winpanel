@@ -24,6 +24,20 @@ cargo test --workspace
 cargo build --release --workspace
 ```
 
+## Code signing policy
+
+See the [code signing policy](CODE_SIGNING_POLICY.md) for signing status, signing scope and privacy.
+
+## Microsoft Store / MSIX packaging
+
+On Windows with the Windows SDK installed, run `pwsh -File packaging/build-msix.ps1` to build an unsigned x64 MSIX in `dist/msix/`. Use `-SkipBuild` with existing release executables. See the [packaging script](packaging/build-msix.ps1) for the version, publisher and output options.
+
+For Store submission, match the package name, publisher and publisher display name to the Partner Center identity. Set the repository variable `MSIX_PUBLISHER` for Actions builds or pass `-Publisher` locally. Keep the fourth version component at zero and follow the Store’s version requirements. Store certification and signing take place in Partner Center.
+
+## Security
+
+See the [security policy](SECURITY.md) for private vulnerability reporting and SHA-256 verification.
+
 ## License
 
 MIT License — © 2026 Mike Ellis ([windows-apps.co.uk](https://windows-apps.co.uk)). See [LICENSE](LICENSE).
