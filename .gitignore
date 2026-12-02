@@ -8,3 +8,4 @@
 *.tmp
 .DS_Store
 Thumbs.db
+/site/.wrangler/
