@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem('wa-theme')}catch(e){}if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}d.setAttribute('data-theme',t)})();</script>
+    <title>Windows Apps — Native Windows 11 apps, built in Rust</title>
+    <meta name="description" content="WinPanel, WinPanel Search and Clearspace: independent native Rust utilities for Windows 11. Direct Win32, COM and WinRT APIs. No Electron, no telemetry, reversible by design." />
+    <link rel="canonical" href="https://windows-apps.co.uk/" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f3f3f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c1c1c" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" href="/assets/winpanel.png" />
+    <link rel="apple-touch-icon" href="/assets/winpanel.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Windows Apps" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:url" content="https://windows-apps.co.uk/" />
+    <meta property="og:title" content="Windows Apps — Native Windows 11 apps, built in Rust" />
+    <meta property="og:description" content="WinPanel, WinPanel Search and Clearspace. Independent native Rust utilities for Windows 11 — no Electron, no telemetry, reversible by design." />
+    <meta property="og:image" content="https://windows-apps.co.uk/assets/winpanel.png" />
+    <meta property="og:image:width" content="256" />
+    <meta property="og:image:height" content="256" />
+    <meta property="og:image:alt" content="WinPanel app icon" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Windows Apps — Native Windows 11 apps, built in Rust" />
+    <meta name="twitter:description" content="WinPanel, WinPanel Search and Clearspace. Native Rust utilities for Windows 11 — no Electron, no telemetry, reversible by design." />
+    <meta name="twitter:image" content="https://windows-apps.co.uk/assets/winpanel.png" />
+    <meta name="twitter:image:alt" content="WinPanel app icon" />
+
+    <link rel="stylesheet" href="/src/client/styles.css" />
+    <script type="module" src="/src/client/main.ts"></script>
+  </head>
+  <body>
+    <svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="m4.8 13 2.4-7.1a1.6 1.6 0 0 1 1.5-1.1h6.6a1.6 1.6 0 0 1 1.5 1.1l2.4 7.1"/><path d="M16.5 16.5h1"/></symbol>
+      <symbol id="i-display" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
+      <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.3a9.5 9.5 0 0 1 13 0M8.6 15.5a5 5 0 0 1 6.8 0"/><path d="M12 18.6v.2"/></symbol>
+      <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 5.5l-.8 3.6a2.3 2.3 0 0 1-4 .9l-1.6-2h-5l-1.6 2a2.3 2.3 0 0 1-4-.9l-.8-3.6a4.5 4.5 0 0 1 4.4-5.5z"/><path d="M8 10.5v3M6.5 12h3M15.5 11.2v.1M17 13v.1"/></symbol>
+      <symbol id="i-battery" viewBox="0 0 24 24"><rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M6 10.5v3M9 10.5v3M12 10.5v3"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m11 3 1.7 4.8L17.5 9.5l-4.8 1.7L11 16l-1.7-4.8L4.5 9.5l4.8-1.7z"/><path d="m18 14 .8 2.2L21 17l-2.2.8L18 20l-.8-2.2L15 17l2.2-.8z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 3 7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5v-3a4 4 0 0 1 8 0v3"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8.5 8.5M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></symbol>
+      <symbol id="i-bin" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l1 13a1.5 1.5 0 0 0 1.5 1.4h6a1.5 1.5 0 0 0 1.5-1.4l1-13M10 10.5v6M14 10.5v6"/></symbol>
+      <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></symbol>
+      <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m7 9.5 3 2.5-3 2.5M12.5 15H17"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.5.9-1.5 2.4-3 3.7M6.6 7.6C4.6 8.9 3.2 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16.5 6.5 19 9M14.5 8.5l2 2"/></symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19z"/><path d="M12 10v4.5M12 17.2v.3"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.7v.3"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 4 9 4.5-9 4.5-9-4.5z"/><path d="m3 12.5 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></symbol>
+      <symbol id="i-apps" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></symbol>
+      <symbol id="i-pipe" viewBox="0 0 24 24"><path d="M3 9h5a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h9M3 6v6M21 12v6"/></symbol>
+      <symbol id="i-report" viewBox="0 0 24 24"><path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 16.5h4"/></symbol>
+      <symbol id="i-win-min" viewBox="0 0 12 12"><path d="M1.5 6h9"/></symbol>
+      <symbol id="i-win-max" viewBox="0 0 12 12"><rect x="1.75" y="1.75" width="8.5" height="8.5" rx="1.5"/></symbol>
+      <symbol id="i-win-close" viewBox="0 0 12 12"><path d="m2 2 8 8M10 2l-8 8"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header" id="top">
+      <div class="container header-inner">
+        <a class="brand" href="/" aria-label="windows-apps.co.uk — home">
+          <img src="/assets/winpanel.png" width="28" height="28" alt="" />
+          <span class="brand-word">windows-apps<span class="brand-tld">.co.uk</span></span>
+        </a>
+        <nav class="site-nav" id="site-nav" aria-label="Primary">
+          <ul>
+            <li><a href="#apps">Apps</a></li>
+            <li><a href="#architecture">Architecture</a></li>
+            <li><a href="#downloads">Downloads</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <button class="icon-btn" type="button" id="theme-toggle" aria-label="Switch to dark theme" title="Switch theme">
+            <svg class="ic theme-ic-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="ic theme-ic-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+          </button>
+          <a class="btn btn-accent btn-sm header-cta" href="#downloads" aria-label="Downloads">
+            <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+            <span>Download</span>
+          </a>
+          <button class="icon-btn nav-toggle" type="button" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+            <svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- ============ HERO ============ -->
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="container">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span> v0.1.0 · Windows 11 x64 · Independent</p>
+            <h1 id="hero-title">Native Windows&nbsp;11 apps, <span class="accent-text">built in Rust.</span></h1>
+            <p class="lead">
+              WinPanel, WinPanel Search and Clearspace are small, honest utilities that talk to Windows directly through
+              Win32, COM and WinRT. No Electron. No telemetry. No background bloat. Every system change can be undone.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn btn-accent btn-lg" href="/downloads/WinPanel-0.1.0-win-x64.zip" download>
+                <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+                <span>Download WinPanel Suite <span class="btn-meta">— 6.91 MiB</span></span>
+              </a>
+              <a class="btn btn-subtle btn-lg" href="#apps">
+                <span>Explore the apps</span>
+                <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>
+              </a>
+            </div>
+            <ul class="chips" aria-label="Principles">
+              <li class="chip"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>Pure Rust</li>
+              <li class="chip"><svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>Zero Telemetry</li>
+              <li class="chip"><svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>Native Win32 / WinRT</li>
+              <li class="chip"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Reversible</li>
+            </ul>
+          </div>
+
+          <!-- ============ SHOWCASE WINDOW ============ -->
+          <div class="showcase" id="showcase">
+            <div class="window" role="region" aria-label="Interactive app preview">
+              <div class="titlebar">
+                <div class="titlebar-tabs" role="tablist" aria-label="Choose an app to preview" id="app-tabs">
+                  <button class="app-tab" role="tab" type="button" id="tab-winpanel" aria-controls="panel-winpanel" aria-selected="true">
+                    <img src="/assets/winpanel.png" width="16" height="16" alt="" />WinPanel
+                  </button>
+                  <button class="app-tab" role="tab" type="button" id="tab-search" aria-controls="panel-search" aria-selected="false" tabindex="-1">
+                    <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>WinPanel Search
+                  </button>
+                  <button class="app-tab" role="tab" type="button" id="tab-clearspace" aria-controls="panel-clearspace" aria-selected="false" tabindex="-1">
+                    <svg class="ic" aria-hidden="true"><use href="#i-drive"/></svg>Clearspace
+                  </button>
+                </div>
+                <div class="win-controls" aria-hidden="true">
+                  <span><svg viewBox="0 0 12 12"><use href="#i-win-min"/></svg></span>
+                  <span><svg viewBox="0 0 12 12"><use href="#i-win-max"/></svg></span>
+                  <span class="close"><svg viewBox="0 0 12 12"><use href="#i-win-close"/></svg></span>
+                </div>
+              </div>
+
+              <!-- ---------- WinPanel preview ---------- -->
+              <div class="app-panel" role="tabpanel" id="panel-winpanel" aria-labelledby="tab-winpanel">
+                <div class="wp">
+                  <div class="wp-side">
+                    <div class="wp-find" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>Find a setting</div>
+                    <div class="wp-nav" role="tablist" aria-orientation="vertical" aria-label="WinPanel domains" id="wp-nav">
+                      <button role="tab" type="button" id="wpt-overview" aria-controls="wpp-overview" aria-selected="true"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Overview &amp; Storage</span></button>
+                      <button role="tab" type="button" id="wpt-display" aria-controls="wpp-display" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-display"/></svg><span>Display</span></button>
+                      <button role="tab" type="button" id="wpt-sound" aria-controls="wpp-sound" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><span>Sound</span></button>
+                      <button role="tab" type="button" id="wpt-network" aria-controls="wpp-network" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><span>Network</span></button>
+                      <button role="tab" type="button" id="wpt-devices" aria-controls="wpp-devices" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg><span>Devices</span></button>
+                      <button role="tab" type="button" id="wpt-power" aria-controls="wpp-power" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-battery"/></svg><span>Power &amp; Battery</span></button>
+                      <button role="tab" type="button" id="wpt-streamline" aria-controls="wpp-streamline" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><span>Streamline</span></button>
+                      <button role="tab" type="button" id="wpt-system" aria-controls="wpp-system" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><span>System &amp; Security</span></button>
+                      <button role="tab" type="button" id="wpt-locked" aria-controls="wpp-locked" aria-selected="false" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>Windows-locked</span></button>
+                    </div>
+                    <p class="wp-side-note">9 of 17 domains shown</p>
+                  </div>
+
+                  <div class="wp-main">
+                    <!-- Overview -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-overview" aria-labelledby="wpt-overview" tabindex="0">
+                      <h3 class="pane-title">Overview</h3>
+                      <div class="fl-card storage-card">
+                        <div class="row-head">
+                          <svg class="ic ic-lg" aria-hidden="true"><use href="#i-drive"/></svg>
+                          <div><strong>Local Disk (C:)</strong><span class="sub num">412 GB used of 952 GB</span></div>
+                        </div>
+                        <div class="stack-bar" role="img" aria-label="Sample storage breakdown: apps 31%, documents and media 22%, temporary files 6%, other 9%, free 43%">
+                          <span style="--w:31%" class="seg s1"></span><span style="--w:22%" class="seg s2"></span><span style="--w:6%" class="seg s3"></span><span style="--w:9%" class="seg s4"></span>
+                        </div>
+                        <ul class="legend">
+                          <li><i class="sw s1"></i>Apps</li><li><i class="sw s2"></i>Documents &amp; media</li><li><i class="sw s3"></i>Temporary files</li><li><i class="sw s4"></i>Other</li><li><i class="sw s0"></i>Free</li>
+                        </ul>
+                      </div>
+                      <div class="fl-card setting-row">
+                        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-bin"/></svg>
+                        <div class="sr-text"><strong>Clearspace disk cleanup</strong><span class="sub">Integrated under Overview → Storage. Nothing is auto-selected.</span></div>
+                        <button class="btn btn-sm" type="button" data-goto-app="tab-clearspace">Open Clearspace</button>
+                      </div>
+                      <div class="fl-card setting-row">
+                        <svg class="ic ic-lg" aria-hidden="true"><use href="#i-undo"/></svg>
+                        <div class="sr-text"><strong>Undo history</strong><span class="sub">Atomic baselines for every system change, exportable as .reg</span></div>
+                        <span class="badge">Ready</span>
+                      </div>
+                    </div>
+
+                    <!-- Display -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-display" aria-labelledby="wpt-display" tabindex="0" hidden>
+                      <h3 class="pane-title">Display</h3>
+                      <div class="monitors" role="radiogroup" aria-label="Select monitor">
+                        <button type="button" class="monitor is-on" role="radio" aria-checked="true" data-monitor="1"><span>1</span></button>
+                        <button type="button" class="monitor small" role="radio" aria-checked="false" data-monitor="2" tabindex="-1"><span>2</span></button>
+                      </div>
+                      <div class="fl-group">
+                        <label class="setting-row" for="d-res"><div class="sr-text"><strong>Display resolution</strong><span class="sub">Per-monitor</span></div>
+                          <select id="d-res" class="fl-select" data-display>
+                            <option>3840 × 2160</option><option selected>2560 × 1440</option><option>1920 × 1080</option>
+                          </select>
+                        </label>
+                        <label class="setting-row" for="d-hz"><div class="sr-text"><strong>Refresh rate</strong><span class="sub">Higher is smoother</span></div>
+                          <select id="d-hz" class="fl-select" data-display>
+                            <option>60 Hz</option><option>120 Hz</option><option selected>144 Hz</option>
+                          </select>
+                        </label>
+                        <label class="setting-row" for="d-scale"><div class="sr-text"><strong>Scale</strong><span class="sub">DPI scaling for text, apps and items</span></div>
+                          <select id="d-scale" class="fl-select" data-display>
+                            <option>100%</option><option selected>125%</option><option>150%</option><option>175%</option>
+                          </select>
+                        </label>
+                        <div class="setting-row"><div class="sr-text"><strong id="lbl-hdr">HDR</strong><span class="sub">Use HDR on this display</span></div>
+                          <button type="button" class="fl-toggle" role="switch" aria-checked="false" aria-labelledby="lbl-hdr" data-display></button>
+                        </div>
+                        <div class="setting-row"><div class="sr-text"><strong id="lbl-night">Night light</strong><span class="sub">Warmer colours at night</span></div>
+                          <button type="button" class="fl-toggle" role="switch" aria-checked="true" aria-labelledby="lbl-night" data-display></button>
+                        </div>
+                      </div>
+                      <div class="pane-foot">
+                        <span class="pane-status" id="display-status" role="status" aria-live="polite">No pending changes</span>
+                        <button class="btn btn-accent btn-sm" type="button" id="display-apply">Apply</button>
+                      </div>
+                      <dialog class="wp-dialog-scrim" id="revert-dialog" role="alertdialog" aria-labelledby="revert-title" aria-describedby="revert-desc">
+                        <div class="wp-dialog">
+                          <h4 id="revert-title">Keep these display settings?</h4>
+                          <p id="revert-desc">Reverting to previous settings in <strong class="num" id="revert-count">15</strong> seconds.</p>
+                          <div class="countdown" aria-hidden="true"><span id="revert-bar"></span></div>
+                          <div class="dialog-actions">
+                            <button class="btn btn-accent btn-sm" type="button" id="revert-keep">Keep changes</button>
+                            <button class="btn btn-sm" type="button" id="revert-now" autofocus>Revert</button>
+                          </div>
+                        </div>
+                      </dialog>
+                    </div>
+
+                    <!-- Sound -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-sound" aria-labelledby="wpt-sound" tabindex="0" hidden>
+                      <h3 class="pane-title">Sound</h3>
+                      <div class="fl-group">
+                        <label class="setting-row" for="s-out"><div class="sr-text"><strong>Output</strong><span class="sub">Choose where sound plays</span></div>
+                          <select id="s-out" class="fl-select"><option>Speakers</option><option>Headphones</option><option>Monitor audio</option></select>
+                        </label>
+                        <label class="setting-row" for="s-in"><div class="sr-text"><strong>Input</strong><span class="sub">Choose a microphone</span></div>
+                          <select id="s-in" class="fl-select"><option>Microphone array</option><option>Headset microphone</option></select>
+                        </label>
+                      </div>
+                      <h4 class="pane-sub">Volume mixer <span class="muted">· per-app WASAPI sessions</span></h4>
+                      <div class="fl-group mixer">
+                        <div class="mix-row"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><label for="m-master">Master</label><input type="range" id="m-master" min="0" max="100" value="72" /><output for="m-master" class="num">72</output></div>
+                        <div class="mix-row"><svg class="ic" aria-hidden="true"><use href="#i-apps"/></svg><label for="m-sys">System sounds</label><input type="range" id="m-sys" min="0" max="100" value="40" /><output for="m-sys" class="num">40</output></div>
+                        <div class="mix-row"><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg><label for="m-browser">Browser</label><input type="range" id="m-browser" min="0" max="100" value="64" /><output for="m-browser" class="num">64</output></div>
+                        <div class="mix-row"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><label for="m-music">Music player</label><input type="range" id="m-music" min="0" max="100" value="85" /><output for="m-music" class="num">85</output></div>
+                        <div class="mix-row"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><label for="m-voice">Voice chat</label><input type="range" id="m-voice" min="0" max="100" value="100" /><output for="m-voice" class="num">100</output></div>
+                      </div>
+                    </div>
+
+                    <!-- Network -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-network" aria-labelledby="wpt-network" tabindex="0" hidden>
+                      <h3 class="pane-title">Network</h3>
+                      <div class="fl-group">
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-wifi"/></svg><div class="sr-text"><strong>Wi-Fi</strong><span class="sub">Available networks, known networks, properties</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-layers"/></svg><div class="sr-text"><strong>DNS</strong><span class="sub">Apply DNS presets per adapter</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-key"/></svg><div class="sr-text"><strong>VPN</strong><span class="sub">Connections configured in Windows</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-pipe"/></svg><div class="sr-text"><strong>Proxy</strong><span class="sub">Automatic and manual proxy setup</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                      </div>
+                    </div>
+
+                    <!-- Devices -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-devices" aria-labelledby="wpt-devices" tabindex="0" hidden>
+                      <h3 class="pane-title">Devices</h3>
+                      <div class="fl-card pad-card">
+                        <div class="row-head"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-gamepad"/></svg><div><strong>Game controller tester</strong><span class="sub">Live analog stick drift test</span></div><span class="badge badge-live">Live</span></div>
+                        <div class="sticks">
+                          <div class="stick"><span class="deadzone"></span><span class="knob" id="stick-l"></span><em>Left stick</em></div>
+                          <div class="stick"><span class="deadzone"></span><span class="knob" id="stick-r"></span><em>Right stick</em></div>
+                          <dl class="stick-read num">
+                            <div><dt>LX</dt><dd id="lx">+0.012</dd></div><div><dt>LY</dt><dd id="ly">−0.008</dd></div>
+                            <div><dt>RX</dt><dd id="rx">+0.041</dd></div><div><dt>RY</dt><dd id="ry">+0.037</dd></div>
+                          </dl>
+                        </div>
+                      </div>
+                      <div class="fl-group">
+                        <div class="setting-row"><div class="sr-text"><strong>Bluetooth</strong><span class="sub">Pair and manage devices</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><div class="sr-text"><strong>Printers</strong><span class="sub">Queues and defaults</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><div class="sr-text"><strong>Cameras</strong><span class="sub">Connected cameras</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                      </div>
+                    </div>
+
+                    <!-- Power -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-power" aria-labelledby="wpt-power" tabindex="0" hidden>
+                      <h3 class="pane-title">Power &amp; Battery</h3>
+                      <div class="fl-card">
+                        <div class="row-head"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-battery"/></svg><div><strong>Battery health</strong><span class="sub num">Full charge 49.2 Wh of 57.0 Wh design</span></div><span class="big num">86%</span></div>
+                        <div class="meter"><span style="--w:86%"></span></div>
+                      </div>
+                      <div class="fl-group">
+                        <div class="setting-row"><div class="sr-text"><strong>Power plan</strong><span class="sub">Switch Windows power plans</span></div>
+                          <div class="segmented" role="radiogroup" aria-label="Power plan">
+                            <button type="button" role="radio" aria-checked="false" tabindex="-1">Saver</button>
+                            <button type="button" role="radio" aria-checked="true">Balanced</button>
+                            <button type="button" role="radio" aria-checked="false" tabindex="-1">Performance</button>
+                          </div>
+                        </div>
+                        <label class="setting-row" for="p-lid"><div class="sr-text"><strong>Closing the lid</strong><span class="sub">On battery</span></div>
+                          <select id="p-lid" class="fl-select"><option>Sleep</option><option>Hibernate</option><option>Do nothing</option></select>
+                        </label>
+                        <label class="setting-row" for="p-btn"><div class="sr-text"><strong>Power button</strong><span class="sub">On battery</span></div>
+                          <select id="p-btn" class="fl-select"><option>Shut down</option><option>Sleep</option><option>Hibernate</option></select>
+                        </label>
+                      </div>
+                    </div>
+
+                    <!-- Streamline -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-streamline" aria-labelledby="wpt-streamline" tabindex="0" hidden>
+                      <h3 class="pane-title">Streamline</h3>
+                      <p class="pane-lede">Privacy and telemetry toggles. Each apply captures an undo baseline first.</p>
+                      <div class="fl-group" id="streamline-list">
+                        <div class="setting-row"><div class="sr-text"><strong id="st-1">Advertising ID</strong><span class="sub">Personalised ads across apps</span></div><button type="button" class="fl-toggle" role="switch" aria-checked="true" aria-labelledby="st-1" data-stream></button></div>
+                        <div class="setting-row"><div class="sr-text"><strong id="st-2">Optional diagnostic data</strong><span class="sub">Send optional data to Microsoft</span></div><button type="button" class="fl-toggle" role="switch" aria-checked="true" aria-labelledby="st-2" data-stream></button></div>
+                        <div class="setting-row"><div class="sr-text"><strong id="st-3">Tailored experiences</strong><span class="sub">Tips and offers based on diagnostics</span></div><button type="button" class="fl-toggle" role="switch" aria-checked="true" aria-labelledby="st-3" data-stream></button></div>
+                        <div class="setting-row"><div class="sr-text"><strong id="st-4">Start menu suggestions</strong><span class="sub">Recommendations in Start</span></div><button type="button" class="fl-toggle" role="switch" aria-checked="false" aria-labelledby="st-4" data-stream></button></div>
+                      </div>
+                      <div class="pane-foot">
+                        <span class="pane-status" id="stream-status" role="status" aria-live="polite">No pending changes</span>
+                        <button class="btn btn-sm" type="button" id="stream-undo" hidden><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>Undo</button>
+                        <button class="btn btn-accent btn-sm" type="button" id="stream-apply" disabled>Apply</button>
+                      </div>
+                      <div class="toast" id="stream-toast" hidden>
+                        <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>
+                        <div><strong>Baseline saved</strong><span id="stream-toast-text">Previous values captured. Export as .reg any time.</span></div>
+                      </div>
+                    </div>
+
+                    <!-- System & Security -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-system" aria-labelledby="wpt-system" tabindex="0" hidden>
+                      <h3 class="pane-title">System &amp; Security</h3>
+                      <div class="fl-group">
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-shield"/></svg><div class="sr-text"><strong>Windows Firewall</strong><span class="sub">Domain · Private · Public profiles</span></div><span class="badge badge-ok">On</span></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-terminal"/></svg><div class="sr-text"><strong>Scheduled Tasks</strong><span class="sub">Browse, enable and disable tasks</span></div><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-file"/></svg><div class="sr-text"><strong>Hosts file</strong><span class="sub">Edit %SystemRoot%\System32\drivers\etc\hosts</span></div><button class="btn btn-sm" type="button" id="hosts-edit"><svg class="ic uac" aria-hidden="true"><use href="#i-shield"/></svg>Edit</button></div>
+                      </div>
+                      <div class="fl-card elev-note" id="elev-note" hidden>
+                        <h4><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg> How this elevation works</h4>
+                        <ol class="elev-steps">
+                          <li><code>rcp-app.exe</code> stays a standard-user process.</li>
+                          <li>Windows shows a UAC prompt to start <code>rcp-helper.exe</code> on demand.</li>
+                          <li>The helper accepts only allowlisted actions over a named pipe locked by an SDDL security descriptor.</li>
+                          <li>Nothing is injected into Explorer.</li>
+                        </ol>
+                      </div>
+                    </div>
+
+                    <!-- Windows-locked -->
+                    <div class="wp-pane" role="tabpanel" id="wpp-locked" aria-labelledby="wpt-locked" tabindex="0" hidden>
+                      <h3 class="pane-title">Windows-locked areas</h3>
+                      <p class="pane-lede">Some settings are protected by Windows. WinPanel doesn’t hack around them — it links you straight to the right page in Windows Settings.</p>
+                      <div class="fl-group">
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-shield"/></svg><div class="sr-text"><strong>Microsoft Defender</strong><span class="sub">Managed by Windows Security</span></div><span class="link-ish">Open in Windows <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></span></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-key"/></svg><div class="sr-text"><strong>Windows Hello</strong><span class="sub">Sign-in options</span></div><span class="link-ish">Open in Windows <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></span></div>
+                        <div class="setting-row"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-apps"/></svg><div class="sr-text"><strong>Default apps</strong><span class="sub">UCPD-protected file &amp; protocol associations</span></div><span class="link-ish">Open in Windows <svg class="ic" aria-hidden="true"><use href="#i-external"/></svg></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ---------- Search preview ---------- -->
+              <div class="app-panel" role="tabpanel" id="panel-search" aria-labelledby="tab-search" hidden>
+                <div class="desk">
+                  <div class="desk-switch segmented" role="radiogroup" aria-label="Search state">
+                    <button type="button" role="radio" aria-checked="true" data-shot="edge">Results · “edge”</button>
+                    <button type="button" role="radio" aria-checked="false" data-shot="empty" tabindex="-1">Empty prompt</button>
+                  </div>
+                  <figure class="desk-shot">
+                    <img id="shot-edge" src="/assets/search-edge.png" width="680" height="476" alt="WinPanel Search on Windows 11 showing results for “edge”: Microsoft Edge and Edge Secure DNS UI ranked first as apps, followed by folders, with 5,244,003 files and folders indexed and a Restore Microsoft Search button." />
+                    <img id="shot-empty" src="/assets/search-empty.png" width="680" height="476" loading="lazy" alt="WinPanel Search empty prompt: “Start typing to search this PC” with scope chips apps:, files:, settings: and windows:, plus Enter to open and Esc to close hints." hidden />
+                  </figure>
+                  <p class="desk-cap">Real, unedited captures from Windows 11.</p>
+                </div>
+              </div>
+
+              <!-- ---------- Clearspace preview ---------- -->
+              <div class="app-panel" role="tabpanel" id="panel-clearspace" aria-labelledby="tab-clearspace" hidden>
+                <div class="cs">
+                  <div class="cs-toolbar">
+                    <div class="cs-path"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span class="mono">C:\Users\you</span></div>
+                    <button class="btn btn-sm" type="button" id="cs-scan"><span id="cs-scan-label">Rescan</span></button>
+                    <button class="btn btn-sm" type="button" id="cs-export"><svg class="ic" aria-hidden="true"><use href="#i-report"/></svg>Export</button>
+                  </div>
+                  <div class="cs-status" id="cs-status" role="status" aria-live="polite"><span class="pill pill-ok">Scan complete</span><span class="num" id="cs-count">128,406 files · 3 skipped (links &amp; placeholders)</span></div>
+                  <div class="cs-body">
+                    <div class="cs-folders" aria-label="Folder totals">
+                      <h4 class="pane-sub">Folder totals</h4>
+                      <ul id="cs-folder-list"></ul>
+                    </div>
+                    <div class="cs-files">
+                      <h4 class="pane-sub">Largest files &amp; old temp files</h4>
+                      <ul class="cs-list" id="cs-file-list" aria-label="Files"></ul>
+                    </div>
+                  </div>
+                  <div class="cs-foot">
+                    <span class="num" id="cs-selected" role="status">Nothing selected</span>
+                    <button class="btn btn-accent btn-sm" type="button" id="cs-review" disabled><svg class="ic" aria-hidden="true"><use href="#i-bin"/></svg>Review &amp; move to Recycle Bin</button>
+                  </div>
+                  <dialog class="wp-dialog-scrim" id="cs-dialog" aria-labelledby="cs-dialog-title">
+                    <div class="wp-dialog wide">
+                      <h4 id="cs-dialog-title">Move to Recycle Bin?</h4>
+                      <p class="muted small">Each file is re-verified right before it moves: path, link attributes, size and modification time. Changed files are refused. <kbd>Esc</kbd> dismisses.</p>
+                      <ul class="verify-list" id="cs-verify-list" tabindex="0" aria-label="File verification"></ul>
+                      <div class="dialog-actions">
+                        <button class="btn btn-accent btn-sm" type="button" id="cs-confirm">Move to Recycle Bin</button>
+                        <button class="btn btn-sm" type="button" id="cs-cancel" autofocus>Cancel</button>
+                      </div>
+                    </div>
+                  </dialog>
+                </div>
+              </div>
+            </div>
+            <p class="showcase-note"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Interactive preview with sample values. WinPanel Search shows real screenshots. Nothing here touches your PC.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ APPS OVERVIEW ============ -->
+      <section class="section" id="apps" aria-labelledby="apps-title">
+        <div class="container">
+          <header class="section-head">
+            <p class="kicker">The apps</p>
+            <h2 id="apps-title">Three focused tools. One way of building them.</h2>
+            <p class="section-lede">Each app is a native Rust binary that does one job well and stays out of the way when it’s not in use.</p>
+          </header>
+          <div class="app-cards">
+            <a class="app-card" href="#winpanel">
+              <img src="/assets/winpanel.png" width="48" height="48" alt="" />
+              <h3>WinPanel</h3>
+              <p>A native Control Panel for Windows 11 that brings 17 domains of settings together, with undo for every system change.</p>
+              <span class="app-card-meta"><span class="mono">rcp-app.exe</span> · in WinPanel Suite</span>
+              <span class="app-card-link">Inside WinPanel <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a class="app-card" href="#search">
+              <span class="app-glyph"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg></span>
+              <h3>WinPanel Search</h3>
+              <p>A fast Fluent command palette for apps, files, settings and maths. Local results only, no Bing.</p>
+              <span class="app-card-meta"><span class="mono">rcp-launcher.exe</span> · in WinPanel Suite</span>
+              <span class="app-card-link">Inside Search <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+            </a>
+            <a class="app-card" href="#clearspace">
+              <span class="app-glyph"><svg class="ic" aria-hidden="true"><use href="#i-drive"/></svg></span>
+              <h3>Clearspace</h3>
+              <p>A disk usage explorer that works carefully. It finds what’s big or stale, and only ever moves files to the Recycle Bin.</p>
+              <span class="app-card-meta"><span class="mono">Clearspace.exe</span> · standalone or inside WinPanel</span>
+              <span class="app-card-link">Inside Clearspace <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ WINPANEL ============ -->
+      <section class="section deep" id="winpanel" aria-labelledby="winpanel-title">
+        <div class="container deep-grid">
+          <div class="deep-copy">
+            <p class="kicker"><img src="/assets/winpanel.png" width="20" height="20" alt="" /> WinPanel · v0.1.0</p>
+            <h2 id="winpanel-title">One Control Panel for Windows 11, organised into 17 domains.</h2>
+            <p class="section-lede">Settings that Windows spreads across Settings, Control Panel, MMC snap-ins and the registry, collected into one fast native window. Every change WinPanel makes to your system can be rolled back.</p>
+            <ul class="facts">
+              <li><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><div><strong>Atomic undo baselines</strong>WinPanel captures the previous state before each system change, and you can export a <code>.reg</code> rollback file.</div></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-display"/></svg><div><strong>15-second safe revert</strong>If a display change leaves you with a black screen, you don’t confirm it, and the old mode comes back on its own.</div></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-key"/></svg><div><strong>Elevation only when needed</strong>Admin-only actions go through <code>rcp-helper.exe</code>. It starts on demand via UAC and accepts allowlisted requests only.</div></li>
+            </ul>
+          </div>
+          <div class="domain-grid" role="list" aria-label="Highlights across WinPanel’s domains">
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><h3>Overview &amp; Storage</h3><p>System at a glance, with Clearspace disk cleanup built in.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-display"/></svg><h3>Display</h3><p>Per-monitor resolution, refresh rate, DPI scaling, HDR, Night Light.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-sound"/></svg><h3>Sound</h3><p>Per-app WASAPI mixer, output and input switching.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-wifi"/></svg><h3>Network</h3><p>Wi-Fi, DNS presets, VPN and proxy.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-gamepad"/></svg><h3>Devices</h3><p>Bluetooth, printers, cameras, plus a live controller and stick drift tester.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-battery"/></svg><h3>Power &amp; Battery</h3><p>Battery health, power plans, lid and button actions.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-apps"/></svg><h3>Apps &amp; Startup · Services</h3><p>What’s installed, what launches at sign-in, and Windows services.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><h3>System &amp; Security</h3><p>Windows Firewall, Scheduled Tasks, hosts file editor.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg><h3>Streamline</h3><p>Privacy and telemetry toggles, plus a process and startup inspector.</p></div>
+            <div class="domain" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><h3>Search</h3><p>Set up WinPanel Search, Win-key launch, and Restore Microsoft Search.</p></div>
+            <div class="domain domain-honest" role="listitem"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><h3>Honest boundaries</h3><p>Defender, Windows Hello and UCPD-protected Default Apps are locked by Windows. For those, WinPanel links you to the right Settings page and doesn’t try to work around the lock.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ SEARCH ============ -->
+      <section class="section deep" id="search" aria-labelledby="search-title">
+        <div class="container deep-grid reverse">
+          <div class="deep-copy">
+            <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg> WinPanel Search · v0.1.0</p>
+            <h2 id="search-title">Tap <kbd>Win</kbd>, start typing, get local results.</h2>
+            <p class="section-lede">A Fluent command palette that searches apps, files, settings and does calculator maths on your own PC. Results come from your machine only. Bing and Edge never get a say.</p>
+            <ul class="facts">
+              <li><svg class="ic" aria-hidden="true"><use href="#i-apps"/></svg><div><strong>Apps come first</strong>Results rank Win32 apps, <code>.lnk</code> shortcuts, <code>AppsFolder</code> and <code>App Paths</code> above everything else, and learn which result you pick for each query.</div></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><div><strong>A fast local file index</strong>It keeps a local index of more than 5 million files. Narrow results with <code>apps:</code>, <code>files:</code>, <code>settings:</code> or <code>windows:</code>.</div></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-window"/></svg><div><strong>Looks like it belongs</strong>It draws with native Win32 and DWM rounded corners, and follows your Windows Dark or Light setting (<code>AppsUseLightTheme</code>).</div></li>
+              <li><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><div><strong>Right-click actions</strong><em>Copy</em> places the real file on the clipboard (<code>CF_HDROP</code>). There’s also <em>Copy path</em> and <em>Show in File Explorer</em>.</div></li>
+            </ul>
+            <div class="keys" aria-label="Keyboard flow">
+              <span><kbd>Win</kbd> open</span><span><kbd>Enter</kbd> launch</span><span><kbd>Esc</kbd> close</span>
+            </div>
+            <p class="honest"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg><span>Turn on Win-key launch in <strong>WinPanel → Search</strong>. To switch back, click <strong>Restore Microsoft Search</strong> at any time.</span></p>
+          </div>
+          <figure class="shot-frame">
+            <img src="/assets/search-edge.png" width="680" height="476" loading="lazy" alt="WinPanel Search results for “edge” with app-first ranking: Microsoft Edge and Edge Secure DNS UI listed as apps above folder matches." />
+            <figcaption>Results for “edge”: apps first, then matching folders. Real capture.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ CLEARSPACE ============ -->
+      <section class="section deep" id="clearspace" aria-labelledby="clearspace-title">
+        <div class="container">
+          <div class="deep-grid">
+            <div class="deep-copy">
+              <p class="kicker"><svg class="ic" aria-hidden="true"><use href="#i-drive"/></svg> Clearspace · v0.1.0</p>
+              <h2 id="clearspace-title">Find what fills your disk, without deleting the wrong thing.</h2>
+              <p class="section-lede">A local Rust disk scanner. Run it on its own as <code>Clearspace.exe</code>, or find it inside WinPanel under Overview → Storage. It never auto-selects a file and never permanently deletes one.</p>
+              <div class="keys" aria-label="Keyboard shortcuts">
+                <span><kbd>Ctrl</kbd>+<kbd>O</kbd> choose folder</span><span><kbd>F5</kbd> rescan</span><span><kbd>Esc</kbd> dismiss review</span>
+              </div>
+            </div>
+            <ol class="flow" aria-label="How a Clearspace cleanup works">
+              <li><span class="flow-n num">1</span><div><strong>Scan</strong>Pick a drive or folder. You can cancel at any point, and the partial results stay on screen, clearly marked as partial. Drill into any folder.</div></li>
+              <li><span class="flow-n num">2</span><div><strong>Stay bounded</strong>To limit memory, it keeps the 3,000 largest files and up to 10,000 temporary files older than 24 hours from your user temp folder.</div></li>
+              <li><span class="flow-n num">3</span><div><strong>Skip the risky stuff</strong>Windows system folders, junctions, symlinks and cloud placeholders are skipped. Installed program folders stay visible but can’t be cleaned up.</div></li>
+              <li><span class="flow-n num">4</span><div><strong>Re-verify, then recycle</strong>Before a selected file goes to the Recycle Bin via <code>IFileOperation</code>, Clearspace checks its path, link attributes, size and modification time again. If any of them changed, or the file is outside the scanned root, it refuses.</div></li>
+              <li><span class="flow-n num">5</span><div><strong>Keep a record</strong>You can export a local JSON report. It never overwrites an existing file.</div></li>
+            </ol>
+          </div>
+          <div class="boundaries">
+            <h3><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg> Honest boundaries</h3>
+            <ul>
+              <li>Moving files to the Recycle Bin usually doesn’t free space straight away. Review the Recycle Bin and empty it yourself.</li>
+              <li>Clearspace reports logical file sizes. Compression, hard links, sparse files and protected storage can make its totals differ from drive usage.</li>
+              <li>A temp file being older than 24 hours doesn’t prove it’s unnecessary. Clearspace only suggests; you decide.</li>
+              <li>A scan is a snapshot. Rescan with <kbd>F5</kbd> after changing files outside the app.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ARCHITECTURE ============ -->
+      <section class="section arch" id="architecture" aria-labelledby="arch-title">
+        <div class="container">
+          <header class="section-head">
+            <p class="kicker">Engineering &amp; safety</p>
+            <h2 id="arch-title">Why it’s Rust talking straight to Windows.</h2>
+            <p class="section-lede">No Electron in the middle, no hooks inside Explorer, and nothing running in the background that you didn’t start. Each binary calls the same Windows APIs the system itself is built on.</p>
+          </header>
+
+          <div class="arch-grid">
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg>
+              <h3>Small native binaries</h3>
+              <p>Compiled Rust: no Electron and no garbage-collected runtime to spin up, so cold starts are near-instant.</p>
+              <table class="sizes">
+                <caption class="visually-hidden">Uncompressed binary sizes in v0.1.0</caption>
+                <tbody>
+                  <tr><th scope="row" class="mono">rcp-helper.exe</th><td class="num">0.9 MiB</td></tr>
+                  <tr><th scope="row" class="mono">rcp-launcher.exe</th><td class="num">1.0 MiB</td></tr>
+                  <tr><th scope="row" class="mono">Clearspace.exe</th><td class="num">5.1 MiB</td></tr>
+                  <tr><th scope="row" class="mono">rcp-app.exe</th><td class="num">15.2 MiB</td></tr>
+                </tbody>
+              </table>
+            </article>
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-layers"/></svg>
+              <h3>Direct Win32, COM and WinRT</h3>
+              <p>WASAPI audio sessions for the per-app mixer, <code>IFileOperation</code> for Recycle Bin moves, DWM for real Windows 11 corners. There’s no wrapper that could drift away from what Windows actually does.</p>
+            </article>
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-window"/></svg>
+              <h3>No Explorer injection</h3>
+              <p>WinPanel Search runs as its own process. Nothing loads a DLL into <code>explorer.exe</code>, so your shell stays as stable as Windows made it.</p>
+            </article>
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg>
+              <h3>Atomic undo + <code>.reg</code> export</h3>
+              <p>WinPanel records a baseline before it changes anything at system level. You can roll back inside the app, or keep a <code>.reg</code> file to restore by hand.</p>
+            </article>
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-eye-off"/></svg>
+              <h3>Zero telemetry</h3>
+              <p>The apps don’t phone home. Scans, indexes and reports stay on your PC. This website has no trackers or cookies either.</p>
+            </article>
+            <article class="arch-card">
+              <svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg>
+              <h3>Honest about Windows-locked areas</h3>
+              <p>Where Windows protects a setting (Defender, Windows Hello, UCPD-guarded Default Apps), WinPanel opens the right Settings page and doesn’t try to break the lock.</p>
+            </article>
+          </div>
+
+          <figure class="elevation" aria-labelledby="elev-cap">
+            <figcaption id="elev-cap"><strong>Elevation, minimised.</strong> How an admin-only change, such as editing the hosts file, travels.</figcaption>
+            <ol class="elev-flow">
+              <li class="node">
+                <span class="node-tag">Standard user</span>
+                <strong class="mono">rcp-app.exe</strong>
+                <span>WinPanel UI. Never runs elevated.</span>
+              </li>
+              <li class="edge"><span>UAC prompt, on demand</span></li>
+              <li class="node node-accent">
+                <span class="node-tag">Elevated · on demand</span>
+                <strong class="mono">rcp-helper.exe</strong>
+                <span>Accepts allowlisted actions only.</span>
+              </li>
+              <li class="edge"><span>Named pipe, SDDL-locked</span></li>
+              <li class="node">
+                <span class="node-tag">Windows</span>
+                <strong>Win32 / COM / WinRT</strong>
+                <span>Baseline recorded first, so it can be undone.</span>
+              </li>
+            </ol>
+          </figure>
+        </div>
+      </section>
+
+      <!-- ============ DOWNLOADS ============ -->
+      <section class="section downloads" id="downloads" aria-labelledby="dl-title">
+        <div class="container">
+          <header class="section-head">
+            <p class="kicker">Downloads · v0.1.0 · Windows 11 x64</p>
+            <h2 id="dl-title">Download, verify, run.</h2>
+            <p class="section-lede">Portable zip files with no installer. Check the SHA-256 hash before you run anything.</p>
+          </header>
+
+          <div class="dl-grid">
+            <article class="dl-card dl-primary">
+              <div class="dl-head">
+                <img src="/assets/winpanel.png" width="44" height="44" alt="" />
+                <div>
+                  <h3>WinPanel Suite</h3>
+                  <p class="mono small">WinPanel-0.1.0-win-x64.zip</p>
+                </div>
+                <span class="badge badge-accent">Recommended</span>
+              </div>
+              <ul class="dl-contents">
+                <li><span class="mono">rcp-app.exe</span> WinPanel Control Panel, with Clearspace built in</li>
+                <li><span class="mono">rcp-launcher.exe</span> WinPanel Search</li>
+                <li><span class="mono">rcp-helper.exe</span> allowlisted elevation helper (optional, via UAC)</li>
+                <li><span class="mono">README.txt</span></li>
+              </ul>
+              <div class="hash">
+                <span class="hash-label">SHA-256</span>
+                <code class="hash-value" id="hash-winpanel">d39a429ca4be7029b33aa839a690417683f08485769b9461c84b25a84685fe16</code>
+                <button class="btn btn-sm copy-btn" type="button" data-copy-target="hash-winpanel"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy SHA-256</span></button>
+              </div>
+              <a class="btn btn-accent btn-lg btn-block" href="/downloads/WinPanel-0.1.0-win-x64.zip" download>
+                <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+                <span>Download WinPanel Suite</span><span class="btn-meta num">6.91 MiB</span>
+              </a>
+              <p class="dl-bytes num">7,246,367 bytes</p>
+            </article>
+
+            <article class="dl-card">
+              <div class="dl-head">
+                <span class="app-glyph"><svg class="ic" aria-hidden="true"><use href="#i-drive"/></svg></span>
+                <div>
+                  <h3>Clearspace</h3>
+                  <p class="mono small">Clearspace-0.1.0-win-x64.zip</p>
+                </div>
+                <span class="badge">Standalone</span>
+              </div>
+              <ul class="dl-contents">
+                <li><span class="mono">Clearspace.exe</span> disk usage explorer and Recycle Bin cleanup assistant</li>
+                <li><span class="mono">README.txt</span></li>
+                <li class="muted">Already part of WinPanel Suite. Get this if you only want Clearspace.</li>
+              </ul>
+              <div class="hash">
+                <span class="hash-label">SHA-256</span>
+                <code class="hash-value" id="hash-clearspace">93b01737504205a313e1d53c23a0f16cc3f280b380505ab60ebdd5ea485c5fda</code>
+                <button class="btn btn-sm copy-btn" type="button" data-copy-target="hash-clearspace"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy SHA-256</span></button>
+              </div>
+              <a class="btn btn-lg btn-block" href="/downloads/Clearspace-0.1.0-win-x64.zip" download>
+                <svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>
+                <span>Download Clearspace</span><span class="btn-meta num">2.40 MiB</span>
+              </a>
+              <p class="dl-bytes num">2,513,954 bytes</p>
+            </article>
+          </div>
+
+          <div class="verify">
+            <div class="verify-head">
+              <h3><svg class="ic" aria-hidden="true"><use href="#i-terminal"/></svg> Verify in PowerShell</h3>
+              <div class="verify-actions">
+                <a class="btn btn-sm btn-subtle" href="/downloads/SHA256SUMS.txt"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg>SHA256SUMS.txt</a>
+                <button class="btn btn-sm copy-btn" type="button" data-copy-target="ps-snippet"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy</span></button>
+              </div>
+            </div>
+            <pre class="code" tabindex="0" aria-label="PowerShell verification commands"><code id="ps-snippet">cd "$env:USERPROFILE\Downloads"
+(Get-FileHash .\WinPanel-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq 'd39a429ca4be7029b33aa839a690417683f08485769b9461c84b25a84685fe16'
+(Get-FileHash .\Clearspace-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq '93b01737504205a313e1d53c23a0f16cc3f280b380505ab60ebdd5ea485c5fda'</code></pre>
+            <p class="muted small">Both lines should print <code>True</code>. PowerShell’s <code>-eq</code> ignores case, so the lowercase hashes match <code>Get-FileHash</code>’s uppercase output.</p>
+          </div>
+
+          <div class="guide-grid">
+            <article class="guide">
+              <h3><span class="guide-n num">1</span> Quick start</h3>
+              <ol>
+                <li>Extract the zip to a permanent folder, for example <code>%LOCALAPPDATA%\Programs\WinPanel</code>.</li>
+                <li>Run <code>rcp-app.exe</code> to open WinPanel.</li>
+                <li>Optional: run <code>rcp-launcher.exe</code>, or turn on Win-key launch in <strong>WinPanel → Search</strong>.</li>
+                <li>Clearspace on its own: run <code>Clearspace.exe</code>, press <kbd>Ctrl</kbd>+<kbd>O</kbd> to pick a folder, and review before recycling.</li>
+              </ol>
+            </article>
+            <article class="guide guide-caution">
+              <h3><span class="guide-n"><svg class="ic" aria-hidden="true"><use href="#i-warning"/></svg></span> SmartScreen note</h3>
+              <p>v0.1.0 is an unsigned indie build, so Windows SmartScreen may show <em>“Windows protected your PC”</em>. Check the SHA-256 hash first. Then choose <strong>More info</strong> → <strong>Run anyway</strong>.</p>
+            </article>
+            <article class="guide">
+              <h3><span class="guide-n"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></span> Uninstall &amp; restore</h3>
+              <ul>
+                <li>To bring back the built-in search, go to <strong>WinPanel → Search</strong> and click <strong>Restore Microsoft Search</strong>.</li>
+                <li>To roll back system changes, use their undo baselines, or import an exported <code>.reg</code> file.</li>
+                <li>To remove everything, exit the apps and delete the extracted folder. There’s no installer.</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <img src="/assets/winpanel.png" width="24" height="24" alt="" />
+            <span class="brand-word">windows-apps<span class="brand-tld">.co.uk</span></span>
+          </a>
+          <p class="muted small">Independent native Rust utilities for Windows 11.</p>
+        </div>
+        <nav class="footer-nav" aria-label="Footer">
+          <a href="#winpanel">WinPanel</a>
+          <a href="#search">WinPanel Search</a>
+          <a href="#clearspace">Clearspace</a>
+          <a href="#architecture">Architecture</a>
+          <a href="#downloads">Downloads</a>
+          <a href="/downloads/SHA256SUMS.txt">SHA256SUMS.txt</a>
+        </nav>
+        <p class="legal muted small">© <span id="year">2026</span> Windows Apps. An independent developer, not affiliated with or endorsed by Microsoft. Windows, Windows 11, Microsoft Edge, Microsoft Defender and Windows Hello are trademarks of the Microsoft group of companies.</p>
+      </div>
+    </footer>
+  </body>
+</html>

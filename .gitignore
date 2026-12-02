@@ -1,0 +1,10 @@
+/target/
+/.cloudflare/
+/site/node_modules/
+/site/.cloudflare/
+/site/dist/
+/site/public/downloads/*.zip
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
