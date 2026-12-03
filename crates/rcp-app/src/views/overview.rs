@@ -459,14 +459,21 @@ fn environment<'a>(app: &'a App, data: &'a Data) -> View<'a> {
                 tip(
                     destructive(
                         "Remove [Admin]",
-                        confirmation(
-                            app,
-                            format!("Remove system variable {}?", item.name),
-                            Change::Admin(AdminCommand::SetSystemEnvVar {
-                                name: item.name.clone(),
-                                value: None
-                            })
-                        )
+                        validate_admin_command(&AdminCommand::SetSystemEnvVar {
+                            name: item.name.clone(),
+                            value: None,
+                        })
+                        .ok()
+                        .and_then(|_| {
+                            confirmation(
+                                app,
+                                format!("Remove system variable {}?", item.name),
+                                Change::Admin(AdminCommand::SetSystemEnvVar {
+                                    name: item.name.clone(),
+                                    value: None,
+                                }),
+                            )
+                        })
                     ),
                     "Review and remove this variable for all Windows users."
                 ),

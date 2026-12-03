@@ -545,6 +545,11 @@ pub fn validate_admin_command(cmd: &AdminCommand) -> Result<(), String> {
             {
                 return Err("invalid system environment variable name".into());
             }
+            if is_protected_system_env_var(trimmed, value.is_none()) {
+                return Err(format!(
+                    "protected Windows system variable '{trimmed}' cannot be modified"
+                ));
+            }
             if let Some(v) = value {
                 if v.len() > 2048 || v.contains('\0') {
                     return Err("system environment variable value too large".into());
@@ -729,5 +734,73 @@ mod tests {
             description: "Before WinPanel Streamline".into(),
         })
         .is_ok());
+
+        assert!(validate_admin_command(&AdminCommand::SetSystemEnvVar {
+            name: "ComSpec".into(),
+            value: Some(r"C:\evil.exe".into()),
+        })
+        .is_err());
+        assert!(validate_admin_command(&AdminCommand::SetSystemEnvVar {
+            name: "COR_PROFILER".into(),
+            value: Some("{00000000-0000-0000-0000-000000000000}".into()),
+        })
+        .is_err());
+        assert!(validate_admin_command(&AdminCommand::SetSystemEnvVar {
+            name: "Path".into(),
+            value: None,
+        })
+        .is_err());
+        assert!(validate_admin_command(&AdminCommand::SetSystemEnvVar {
+            name: "MY_CUSTOM_TOOL".into(),
+            value: Some(r"C:\Tools".into()),
+        })
+        .is_ok());
     }
+}
+
+fn is_protected_system_env_var(name: &str, deleting: bool) -> bool {
+    if deleting && name.eq_ignore_ascii_case("PATH") {
+        return true;
+    }
+    const PROTECTED: &[&str] = &[
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMSPEC",
+        "COR_ENABLE_PROFILING",
+        "COR_PROFILER",
+        "COR_PROFILER_PATH",
+        "COR_PROFILER_PATH_32",
+        "COR_PROFILER_PATH_64",
+        "CORECLR_ENABLE_PROFILING",
+        "CORECLR_PROFILER",
+        "CORECLR_PROFILER_PATH",
+        "DOTNET_STARTUP_HOOKS",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROCESSOR_IDENTIFIER",
+        "PROCESSOR_LEVEL",
+        "PROCESSOR_REVISION",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PSMODULEPATH",
+        "PUBLIC",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR",
+    ];
+    PROTECTED.iter().any(|p| name.eq_ignore_ascii_case(p))
 }

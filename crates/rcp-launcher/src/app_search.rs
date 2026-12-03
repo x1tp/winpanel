@@ -526,7 +526,8 @@ pub(super) fn reveal_in_explorer(path: &Path) -> Result<(), String> {
             return Ok(());
         }
     }
-    std::process::Command::new("explorer.exe")
+    let explorer = win_api::windows_explorer_exe()?;
+    std::process::Command::new(explorer)
         .arg(format!("/select,{}", path.display()))
         .spawn()
         .map(|_| ())

@@ -1,12 +1,14 @@
 use super::{RegistryKey, encode_startup_approved, interface_luid, power_guid, system_directory};
 use crate::wide;
 use std::{
+    ffi::c_void,
     fs::{self, OpenOptions},
     io::Write,
     net::Ipv4Addr,
     os::windows::{
         ffi::{OsStrExt, OsStringExt},
         fs::{MetadataExt, OpenOptionsExt},
+        io::AsRawHandle,
         process::CommandExt,
     },
     path::{Path, PathBuf},
@@ -128,14 +130,42 @@ pub(super) fn set_system_environment(name: &str, value: Option<&str>) -> Result<
     Ok(())
 }
 
+fn delete_non_reparse_by_handle(path: &Path, expect_dir: bool) -> Option<u64> {
+    let file = OpenOptions::new()
+        .access_mode((DELETE | FILE_READ_ATTRIBUTES).0)
+        .share_mode(0)
+        .custom_flags((FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT).0)
+        .open(path)
+        .ok()?;
+    let metadata = file.metadata().ok()?;
+    if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0 {
+        return None;
+    }
+    if expect_dir && !metadata.is_dir() || !expect_dir && !metadata.is_file() {
+        return None;
+    }
+    let size = if expect_dir { 0 } else { metadata.len() };
+    let info = FILE_DISPOSITION_INFO { DeleteFile: 1 };
+    unsafe {
+        SetFileInformationByHandle(
+            HANDLE(file.as_raw_handle()),
+            FileDispositionInfo,
+            (&raw const info).cast::<c_void>(),
+            size_of::<FILE_DISPOSITION_INFO>() as u32,
+        )
+    }
+    .ok()?;
+    Some(size)
+}
+
 fn clean_temp_contents(path: &Path) -> (u64, u64) {
     let mut freed = 0u64;
     let mut deleted = 0;
-    // Keep the directory open without write/delete sharing so paths below it
-    // cannot be redirected by replacing it while the elevated helper walks it.
+    // Keep the directory open without delete sharing so paths below it cannot be
+    // redirected by renaming or replacing the directory while walking it.
     let Ok(directory) = OpenOptions::new()
         .access_mode(FILE_READ_ATTRIBUTES.0)
-        .share_mode(FILE_SHARE_READ.0)
+        .share_mode((FILE_SHARE_READ | FILE_SHARE_WRITE).0)
         .custom_flags((FILE_FLAG_BACKUP_SEMANTICS | FILE_FLAG_OPEN_REPARSE_POINT).0)
         .open(path)
     else {
@@ -161,10 +191,12 @@ fn clean_temp_contents(path: &Path) -> (u64, u64) {
         if metadata.is_dir() {
             let (bytes, items) = clean_temp_contents(&path);
             freed = freed.saturating_add(bytes);
-            deleted += items + u64::from(fs::remove_dir(&path).is_ok());
-        } else if metadata.is_file() && fs::remove_file(&path).is_ok() {
-            freed = freed.saturating_add(metadata.len());
-            deleted += 1;
+            deleted += items + u64::from(delete_non_reparse_by_handle(&path, true).is_some());
+        } else if metadata.is_file() {
+            if let Some(bytes) = delete_non_reparse_by_handle(&path, false) {
+                freed = freed.saturating_add(bytes);
+                deleted += 1;
+            }
         }
     }
     (freed, deleted)
@@ -212,6 +244,14 @@ pub(super) fn set_hibernate(enabled: bool) -> Result<(), String> {
     )
 }
 
+fn is_valid_interface_alias(alias: &str) -> bool {
+    !alias.is_empty()
+        && alias.len() <= 256
+        && alias
+            .chars()
+            .all(|c| c.is_alphanumeric() || " ._-()".contains(c))
+}
+
 pub(super) fn set_static_ipv4(
     index: u32,
     address: Option<&str>,
@@ -227,8 +267,8 @@ pub(super) fn set_static_ipv4(
         .position(|unit| *unit == 0)
         .ok_or("Invalid interface alias")?;
     let alias = String::from_utf16(&alias[..end]).map_err(|e| e.to_string())?;
-    if alias.is_empty() || alias.contains('"') || alias.chars().any(char::is_control) {
-        return Err("Invalid interface alias".into());
+    if !is_valid_interface_alias(&alias) {
+        return Err("Adapter name contains characters unsupported by the admin helper".into());
     }
     let name = format!("name={alias}");
     let mut args = vec!["interface", "ipv4", "set", "address", &name];
@@ -611,5 +651,39 @@ pub(super) fn update_common_startup(name: &str, enabled: Option<bool>) -> Result
             delete_value(&key, value)?;
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clean_temp_contents_deletes_nested_files_by_handle() {
+        let root = std::env::temp_dir().join(format!(
+            "winpanel_clean_temp_test_{}",
+            std::process::id()
+        ));
+        let nested = root.join("sub");
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(&nested).expect("create temp test dir");
+        fs::write(root.join("a.tmp"), b"hello").expect("write root file");
+        fs::write(nested.join("b.tmp"), b"world!").expect("write nested file");
+
+        let (freed, deleted) = clean_temp_contents(&root);
+        assert_eq!(freed, 11);
+        assert_eq!(deleted, 3);
+        assert!(!root.join("a.tmp").exists());
+        assert!(!nested.exists());
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn interface_alias_allowlist_blocks_netsh_delimiters() {
+        assert!(is_valid_interface_alias("Ethernet"));
+        assert!(is_valid_interface_alias("Wi-Fi (2)"));
+        assert!(!is_valid_interface_alias(""));
+        assert!(!is_valid_interface_alias("Ethernet source=dhcp"));
+        assert!(!is_valid_interface_alias("Wi-Fi\"bad"));
     }
 }

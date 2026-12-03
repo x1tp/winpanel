@@ -446,3 +446,26 @@ fn wide(value: &str) -> Vec<u16> {
 fn decode_wide(value: &[u16]) -> String {
     String::from_utf16_lossy(value.split(|&c| c == 0).next().unwrap_or_default())
 }
+
+/// Restricts dynamic DLL resolution to `%SystemRoot%\System32` so portable
+/// binaries extracted into user-writable folders cannot load planted DLLs.
+pub fn harden_dll_search_path() {
+    use windows::Win32::System::LibraryLoader::{
+        LOAD_LIBRARY_SEARCH_SYSTEM32, SetDefaultDllDirectories,
+    };
+    let _ = unsafe { SetDefaultDllDirectories(LOAD_LIBRARY_SEARCH_SYSTEM32) };
+}
+
+/// Returns the full path to `%SystemRoot%\explorer.exe` via `GetWindowsDirectoryW`.
+pub fn windows_explorer_exe() -> Result<std::path::PathBuf, String> {
+    use std::ffi::OsString;
+    use std::os::windows::ffi::OsStringExt;
+    use windows::Win32::System::SystemInformation::GetWindowsDirectoryW;
+
+    let mut buffer = [0u16; 32768];
+    let len = unsafe { GetWindowsDirectoryW(Some(&mut buffer)) } as usize;
+    if len == 0 || len >= buffer.len() {
+        return Err("Could not locate the Windows directory".into());
+    }
+    Ok(std::path::PathBuf::from(OsString::from_wide(&buffer[..len])).join("explorer.exe"))
+}

@@ -10,6 +10,9 @@ mod commands;
 
 use core_model::rpc::{AdminCommand, AdminEvent, AdminResponse, validate_admin_command};
 use std::{
+    ffi::OsString,
+    os::windows::ffi::OsStringExt,
+    path::{Path, PathBuf},
     thread,
     time::{Duration, Instant},
 };
@@ -67,6 +70,40 @@ fn caller_sid(process: &Handle) -> windows::core::Result<String> {
         let _ = LocalFree(Some(HLOCAL(string.as_ptr().cast())));
         Ok(value?)
     }
+}
+
+fn caller_image_path(process: &Handle) -> windows::core::Result<PathBuf> {
+    let mut buffer = vec![0u16; 32768];
+    let mut len = buffer.len() as u32;
+    unsafe {
+        QueryFullProcessImageNameW(
+            process.0,
+            PROCESS_NAME_WIN32,
+            PWSTR(buffer.as_mut_ptr()),
+            &mut len,
+        )?;
+    }
+    Ok(PathBuf::from(OsString::from_wide(&buffer[..len as usize])))
+}
+
+fn canonical_paths_match(expected: &Path, actual: &Path) -> bool {
+    let (Ok(expected), Ok(actual)) = (std::fs::canonicalize(expected), std::fs::canonicalize(actual))
+    else {
+        return false;
+    };
+    expected
+        .to_string_lossy()
+        .eq_ignore_ascii_case(&actual.to_string_lossy())
+}
+
+fn verify_caller_image(process: &Handle) -> Result<(), String> {
+    let helper_exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let expected = helper_exe.with_file_name("rcp-app.exe");
+    let actual = caller_image_path(process).map_err(|e| e.to_string())?;
+    if !canonical_paths_match(&expected, &actual) {
+        return Err("Admin helper may only be invoked by WinPanel".into());
+    }
+    Ok(())
 }
 
 fn create_pipe(name: &str, sid: &str) -> windows::core::Result<Handle> {
@@ -199,6 +236,7 @@ fn run() -> Result<(), String> {
         unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }
             .map_err(|e| e.to_string())?,
     );
+    verify_caller_image(&caller)?;
     let sid = caller_sid(&caller).map_err(|e| e.to_string())?;
     let pipe = create_pipe(name, &sid).map_err(|e| e.to_string())?;
     connect(&pipe, pid)?;
@@ -310,5 +348,26 @@ mod tests {
             })
         );
         server.join().expect("server completed");
+    }
+
+    #[test]
+    fn verify_caller_image_rejects_non_app_process() {
+        let pid = std::process::id();
+        let process = Handle(
+            unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) }
+                .expect("open test process"),
+        );
+        assert!(verify_caller_image(&process).is_err());
+    }
+
+    #[test]
+    fn canonical_paths_match_is_case_insensitive() {
+        let current = std::env::current_exe().expect("current exe");
+        let upper = PathBuf::from(current.to_string_lossy().to_uppercase());
+        assert!(canonical_paths_match(&current, &upper));
+        assert!(!canonical_paths_match(
+            &current,
+            &current.with_file_name("nonexistent-caller.exe")
+        ));
     }
 }

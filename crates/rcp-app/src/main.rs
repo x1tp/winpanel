@@ -11,6 +11,7 @@ mod theme;
 mod views;
 
 fn main() -> iced::Result {
+    win_api::harden_dll_search_path();
     let mut args = std::env::args().skip(1);
     let route = (args.next().as_deref() == Some("--open-setting"))
         .then(|| args.next()).flatten();

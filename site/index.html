@@ -662,7 +662,7 @@
               </ul>
               <div class="hash">
                 <span class="hash-label">SHA-256</span>
-                <code class="hash-value" id="hash-winpanel">d39a429ca4be7029b33aa839a690417683f08485769b9461c84b25a84685fe16</code>
+                <code class="hash-value" id="hash-winpanel">197074ec1f84dcdde8304b239560bafd34250101156db90429e46a56a02a4fd9</code>
                 <button class="btn btn-sm copy-btn" type="button" data-copy-target="hash-winpanel"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy SHA-256</span></button>
               </div>
               <a class="btn btn-accent btn-lg btn-block" href="/downloads/WinPanel-0.1.0-win-x64.zip" download>
@@ -688,7 +688,7 @@
               </ul>
               <div class="hash">
                 <span class="hash-label">SHA-256</span>
-                <code class="hash-value" id="hash-clearspace">93b01737504205a313e1d53c23a0f16cc3f280b380505ab60ebdd5ea485c5fda</code>
+                <code class="hash-value" id="hash-clearspace">41244a51df6a283524392e06260fc41f8402612807f2962e5f3833ba42389495</code>
                 <button class="btn btn-sm copy-btn" type="button" data-copy-target="hash-clearspace"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy SHA-256</span></button>
               </div>
               <a class="btn btn-lg btn-block" href="/downloads/Clearspace-0.1.0-win-x64.zip" download>
@@ -708,8 +708,8 @@
               </div>
             </div>
             <pre class="code" tabindex="0" aria-label="PowerShell verification commands"><code id="ps-snippet">cd "$env:USERPROFILE\Downloads"
-(Get-FileHash .\WinPanel-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq 'd39a429ca4be7029b33aa839a690417683f08485769b9461c84b25a84685fe16'
-(Get-FileHash .\Clearspace-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq '93b01737504205a313e1d53c23a0f16cc3f280b380505ab60ebdd5ea485c5fda'</code></pre>
+(Get-FileHash .\WinPanel-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq '197074ec1f84dcdde8304b239560bafd34250101156db90429e46a56a02a4fd9'
+(Get-FileHash .\Clearspace-0.1.0-win-x64.zip -Algorithm SHA256).Hash -eq '41244a51df6a283524392e06260fc41f8402612807f2962e5f3833ba42389495'</code></pre>
             <p class="muted small">Both lines should print <code>True</code>. PowerShell’s <code>-eq</code> ignores case, so the lowercase hashes match <code>Get-FileHash</code>’s uppercase output.</p>
           </div>
 

@@ -33,6 +33,8 @@ const SECURITY_HEADERS: Record<string, string> = {
   "Strict-Transport-Security": "max-age=31536000",
 };
 
+const SAFE_ZIP_FILENAME = /^[A-Za-z0-9._-]+\.zip$/;
+
 function cacheControlFor(pathname: string, contentType: string | null): string | null {
   // Vite's content-hashed bundles never change at a given URL.
   if (pathname.startsWith("/_app/")) return "public, max-age=31536000, immutable";
@@ -66,7 +68,9 @@ export default {
       if (cacheControl) assetHeaders.set("Cache-Control", cacheControl);
       if (url.pathname.startsWith("/downloads/") && url.pathname.endsWith(".zip")) {
         const filename = url.pathname.slice(url.pathname.lastIndexOf("/") + 1);
-        assetHeaders.set("Content-Disposition", `attachment; filename="${filename}"`);
+        if (SAFE_ZIP_FILENAME.test(filename)) {
+          assetHeaders.set("Content-Disposition", `attachment; filename="${filename}"`);
+        }
       }
     } else if (response.status === 404) {
       assetHeaders.set("Cache-Control", "no-store");

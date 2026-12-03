@@ -101,6 +101,7 @@ fn run() -> Result<(), String> {
 }
 
 fn main() {
+    win_api::harden_dll_search_path();
     if let Err(error) = run() {
         eprintln!("{error}");
         if matches!(std::env::args().nth(1).as_deref(), None | Some("--restore")) {

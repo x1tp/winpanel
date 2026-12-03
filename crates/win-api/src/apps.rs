@@ -23,6 +23,19 @@ const PACKAGES: &str = r"Software\Classes\Local Settings\Software\Microsoft\Wind
 const RUN: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const APPROVED: &str = r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved";
 
+fn extract_modify_args<'a>(raw: &'a str, exe: &str) -> &'a str {
+    let raw = raw.trim();
+    if let Some(rest) = raw.strip_prefix('"') {
+        rest.strip_prefix(exe)
+            .and_then(|tail| tail.strip_prefix('"'))
+            .or_else(|| rest.split_once('"').map(|(_, tail)| tail))
+            .unwrap_or("")
+            .trim_start()
+    } else {
+        raw.strip_prefix(exe).unwrap_or("").trim_start()
+    }
+}
+
 pub(crate) fn modify_app(app: &InstalledAppInfo) -> Result<String, String> {
     let command = app
         .modify_command
@@ -31,14 +44,9 @@ pub(crate) fn modify_app(app: &InstalledAppInfo) -> Result<String, String> {
         .ok_or("The app has no valid modify command")?;
     let expanded = expand_environment(command);
     let (exe, _) = core_model::parse_uninstall_command(&expanded)?;
-    let raw = expanded.trim();
     // The uninstall parser changes MSI /I to /X. Keep the original arguments for Modify.
-    let args = if raw.starts_with('"') {
-        &raw[exe.len() + 2..]
-    } else {
-        &raw[exe.len()..]
-    };
-    shell_open(&exe, args.trim_start())?;
+    let args = extract_modify_args(&expanded, &exe);
+    shell_open(&exe, args)?;
     Ok(format!("Launched maintenance for {}", app.name))
 }
 
@@ -51,7 +59,11 @@ pub(crate) fn open_in_explorer(path: &str) -> Result<(), String> {
         return Err(format!("Path does not exist: {}", path.display()));
     }
     let path = std::path::absolute(path).map_err(|error| error.to_string())?;
-    shell_open("explorer.exe", &format!("/select,\"{}\"", path.display()))
+    let explorer = crate::windows_explorer_exe()?;
+    shell_open(
+        &explorer.to_string_lossy(),
+        &format!("/select,\"{}\"", path.display()),
+    )
 }
 
 fn shell_open(exe: &str, args: &str) -> Result<(), String> {
@@ -528,5 +540,24 @@ fn update_startup_entry(entry_id: &str, enabled: Option<bool>) -> Result<(), Str
             }
         }
         _ => Err("Unknown startup location".into()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::extract_modify_args;
+
+    #[test]
+    fn extract_modify_args_handles_malformed_and_unicode_inputs_without_panicking() {
+        assert_eq!(
+            extract_modify_args(r#""C:\App\setup.exe" /modify"#, r"C:\App\setup.exe"),
+            "/modify"
+        );
+        assert_eq!(
+            extract_modify_args(r"C:\App\setup.exe /repair", r"C:\App\setup.exe"),
+            "/repair"
+        );
+        assert_eq!(extract_modify_args(r#""unterminated"#, r"C:\VeryLongExePath\setup.exe"), "");
+        assert_eq!(extract_modify_args(r#""日本語""#, "long-exe-name"), "");
     }
 }

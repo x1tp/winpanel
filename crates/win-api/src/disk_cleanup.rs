@@ -629,7 +629,7 @@ pub fn reveal_in_explorer(path: &Path) -> Result<(), String> {
         };
         argument.push(std::ffi::OsString::from_wide(wide));
     }
-    std::process::Command::new("explorer.exe")
+    std::process::Command::new(crate::windows_explorer_exe()?)
         .arg(argument)
         .spawn()
         .map(|_| ())
@@ -637,7 +637,7 @@ pub fn reveal_in_explorer(path: &Path) -> Result<(), String> {
 }
 
 pub fn open_recycle_bin() -> Result<(), String> {
-    std::process::Command::new("explorer.exe")
+    std::process::Command::new(crate::windows_explorer_exe()?)
         .arg("shell:RecycleBinFolder")
         .spawn()
         .map(|_| ())
